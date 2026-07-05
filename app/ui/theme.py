@@ -105,6 +105,12 @@ class AppTheme:
             font=(self.FONT_FAMILY, 11, "bold"),
         )
         self.style.configure(
+            "Info.TLabel",
+            background=self.PRIMARY_LIGHT,
+            foreground=self.PRIMARY,
+            font=(self.FONT_FAMILY, 10, "bold"),
+        )
+        self.style.configure(
             "Success.TLabel",
             background=self.SUCCESS_LIGHT,
             foreground=self.SUCCESS,
