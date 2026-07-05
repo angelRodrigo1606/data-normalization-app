@@ -41,6 +41,7 @@ class RuleConfig:
     rule_type: RuleType
     # Parámetros opcionales según la regla
     case_option: Optional[CaseOption] = None
+    empty_handling: Optional[EmptyHandling] = None
     fill_value: Optional[str] = None
     date_format: Optional[str] = None
 
