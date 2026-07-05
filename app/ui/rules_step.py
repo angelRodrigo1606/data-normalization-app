@@ -305,10 +305,16 @@ class RulesStep(WizardStep):
         return rules
 
     def can_proceed(self) -> bool:
-        if self.state.normalized_df is None:
+        if self.state.normalized_df is not None:
+            return True
+
+        column_rules = self._collect_rules()
+        if not column_rules:
             messagebox.showwarning(
                 "Normalización requerida",
-                "Debes aplicar al menos una regla de normalización antes de continuar.",
+                "Debes seleccionar al menos una regla de normalización antes de continuar.",
             )
             return False
-        return True
+
+        self._apply_normalization()
+        return self.state.normalized_df is not None
