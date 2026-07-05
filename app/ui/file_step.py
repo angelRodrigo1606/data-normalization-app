@@ -6,6 +6,8 @@ from tkinter import filedialog, messagebox, ttk
 
 from app.core.loader import list_sheets, load_sheet
 from app.ui.base import WizardStep
+from app.ui.theme import AppTheme
+from app.ui.widgets import InfoCard, PrimaryButton, StatusBadge, StepHeader
 
 
 class FileStep(WizardStep):
@@ -16,8 +18,6 @@ class FileStep(WizardStep):
         self._build_ui()
 
     def _build_ui(self) -> None:
-        from app.ui.widgets import StepHeader
-
         header = StepHeader(
             self,
             title="Cargar archivo Excel",
@@ -25,7 +25,10 @@ class FileStep(WizardStep):
         )
         header.pack(fill=tk.X, pady=(0, 15))
 
-        form = ttk.Frame(self)
+        card = InfoCard(self, title="Archivo y hoja")
+        card.pack(fill=tk.X)
+
+        form = ttk.Frame(card.body())
         form.pack(fill=tk.X)
 
         ttk.Label(form, text="Archivo:").grid(row=0, column=0, sticky="w", padx=5, pady=5)
@@ -33,7 +36,7 @@ class FileStep(WizardStep):
         file_entry = ttk.Entry(form, textvariable=self.file_var, state="readonly", width=60)
         file_entry.grid(row=0, column=1, sticky="ew", padx=5, pady=5)
 
-        browse_btn = ttk.Button(form, text="Seleccionar...", command=self._browse_file)
+        browse_btn = PrimaryButton(form, text="Seleccionar...", command=self._browse_file)
         browse_btn.grid(row=0, column=2, padx=5, pady=5)
 
         ttk.Label(form, text="Hoja:").grid(row=1, column=0, sticky="w", padx=5, pady=5)
@@ -47,11 +50,14 @@ class FileStep(WizardStep):
         self.sheet_combo.grid(row=1, column=1, sticky="ew", padx=5, pady=5)
         self.sheet_combo.bind("<<ComboboxSelected>>", self._on_sheet_selected)
 
-        self.info_var = tk.StringVar(value="Ningún archivo cargado.")
-        info_label = ttk.Label(form, textvariable=self.info_var)
-        info_label.grid(row=2, column=0, columnspan=3, sticky="w", padx=5, pady=10)
-
         form.columnconfigure(1, weight=1)
+
+        self.status_badge = StatusBadge(
+            card.body(),
+            text="Ningún archivo cargado.",
+            status="warning",
+        )
+        self.status_badge.pack(anchor="w", padx=5, pady=(15, 0))
 
     def _browse_file(self) -> None:
         file_path = filedialog.askopenfilename(
@@ -94,10 +100,13 @@ class FileStep(WizardStep):
         self.state.normalized_df = None
         self.state.column_rules = []
 
-        self.info_var.set(
-            f"Archivo: {Path(file_path).name}  |  "
-            f"Hoja: {sheet_name}  |  "
-            f"Filas: {len(df)}  |  Columnas: {len(df.columns)}"
+        self.status_badge.set_status(
+            text=(
+                f"Archivo: {Path(file_path).name}  |  "
+                f"Hoja: {sheet_name}  |  "
+                f"Filas: {len(df)}  |  Columnas: {len(df.columns)}"
+            ),
+            status="success",
         )
 
     def can_proceed(self) -> bool:

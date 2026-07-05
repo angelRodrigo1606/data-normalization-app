@@ -6,7 +6,8 @@ from tkinter import filedialog, messagebox, ttk
 
 from app.core.exporter import OriginalFileOverwriteError, export_dataframe
 from app.ui.base import WizardStep
-from app.ui.widgets import DataTable, StepHeader
+from app.ui.theme import AppTheme
+from app.ui.widgets import DataTable, InfoCard, PrimaryButton, StatusBadge, StepHeader
 
 
 class ResultStep(WizardStep):
@@ -24,32 +25,67 @@ class ResultStep(WizardStep):
         )
         header.pack(fill=tk.X, pady=(0, 15))
 
-        export_btn = ttk.Button(
-            self,
+        controls = ttk.Frame(self)
+        controls.pack(fill=tk.X, pady=(0, 10))
+
+        export_btn = PrimaryButton(
+            controls,
             text="Exportar archivo Excel",
             command=self._export_file,
         )
-        export_btn.pack(anchor="w", pady=(0, 10))
+        export_btn.pack(side=tk.LEFT)
 
-        self.table = DataTable(self, max_rows=100)
+        self.status_badge = StatusBadge(controls, text="", status="info")
+        self.status_badge.pack(side=tk.LEFT, padx=(15, 0))
+
+        metrics_card = InfoCard(self, title="Resumen")
+        metrics_card.pack(fill=tk.X, pady=(0, 10))
+
+        self.metrics_label = tk.Label(
+            metrics_card.body(),
+            text="No hay datos normalizados para mostrar.",
+            background=AppTheme.SURFACE,
+            foreground=AppTheme.TEXT_MUTED,
+            font=(AppTheme.FONT_FAMILY, 10),
+            anchor="w",
+        )
+        self.metrics_label.pack(fill=tk.X)
+
+        table_card = InfoCard(self, title="Datos normalizados")
+        table_card.pack(fill=tk.BOTH, expand=True)
+
+        self.table = DataTable(table_card.body(), max_rows=100)
         self.table.pack(fill=tk.BOTH, expand=True)
-
-        self.status_var = tk.StringVar(value="")
-        status = ttk.Label(self, textvariable=self.status_var)
-        status.pack(anchor="w", pady=(5, 0))
 
     def on_show(self) -> None:
         df = self.state.normalized_df
         if df is not None:
             self.table.set_dataframe(df)
             original_len = len(self.state.original_df) if self.state.original_df is not None else 0
-            self.status_var.set(
+            metrics_text = (
                 f"Filas originales: {original_len}  |  "
                 f"Filas resultantes: {len(df)}  |  "
                 f"Columnas: {len(df.columns)}"
             )
+            self.metrics_label.configure(
+                text=metrics_text,
+                foreground=AppTheme.TEXT,
+                font=(AppTheme.FONT_MONO, 11, "bold"),
+            )
+            self.status_badge.set_status(
+                text="Listo para exportar.",
+                status="success",
+            )
         else:
-            self.status_var.set("No hay datos normalizados para mostrar.")
+            self.metrics_label.configure(
+                text="No hay datos normalizados para mostrar.",
+                foreground=AppTheme.TEXT_MUTED,
+                font=(AppTheme.FONT_FAMILY, 10),
+            )
+            self.status_badge.set_status(
+                text="Sin datos normalizados.",
+                status="warning",
+            )
 
     def _export_file(self) -> None:
         df = self.state.normalized_df
@@ -83,6 +119,10 @@ class ResultStep(WizardStep):
             messagebox.showerror("Error", f"No se pudo exportar el archivo:\n{exc}")
             return
 
+        self.status_badge.set_status(
+            text=f"Exportado: {Path(exported_path).name}",
+            status="success",
+        )
         messagebox.showinfo(
             "Exportación exitosa",
             f"El archivo se guardó correctamente:\n{exported_path}",
