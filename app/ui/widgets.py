@@ -23,15 +23,18 @@ class DataTable(ttk.Frame):
             show="headings",
             selectmode="browse",
         )
-        self.tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        self.tree.grid(row=0, column=0, sticky="nsew")
 
         vsb = ttk.Scrollbar(self, orient="vertical", command=self.tree.yview)
-        vsb.pack(side=tk.RIGHT, fill=tk.Y)
+        vsb.grid(row=0, column=1, sticky="ns")
         self.tree.configure(yscrollcommand=vsb.set)
 
-        hsb = ttk.Scrollbar(parent, orient="horizontal", command=self.tree.xview)
-        hsb.pack(side=tk.BOTTOM, fill=tk.X)
+        hsb = ttk.Scrollbar(self, orient="horizontal", command=self.tree.xview)
+        hsb.grid(row=1, column=0, sticky="ew")
         self.tree.configure(xscrollcommand=hsb.set)
+
+        self.rowconfigure(0, weight=1)
+        self.columnconfigure(0, weight=1)
 
     def set_dataframe(self, df: pd.DataFrame) -> None:
         """Carga un DataFrame en la tabla."""
