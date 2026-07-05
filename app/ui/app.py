@@ -9,16 +9,18 @@ from app.ui.file_step import FileStep
 from app.ui.preview_step import PreviewStep
 from app.ui.result_step import ResultStep
 from app.ui.rules_step import RulesStep
+from app.ui.theme import AppTheme
+from app.ui.widgets import PrimaryButton, SecondaryButton, WizardStepper
 
 
 class NormalizerApp(ttk.Frame):
     """Frame principal que contiene el wizard de normalización."""
 
     STEP_TITLES = [
-        "1. Cargar archivo",
-        "2. Vista previa",
-        "3. Configurar reglas",
-        "4. Resultado",
+        "Cargar",
+        "Vista previa",
+        "Reglas",
+        "Resultado",
     ]
 
     def __init__(self, parent: tk.Widget) -> None:
@@ -36,17 +38,17 @@ class NormalizerApp(ttk.Frame):
 
     def _build_header(self) -> None:
         header = ttk.Frame(self)
-        header.pack(fill=tk.X, pady=(0, 10))
+        header.pack(fill=tk.X, pady=(0, 15))
 
         title = ttk.Label(
             header,
             text="Normalizador de datos Excel",
-            font=("Helvetica", 16, "bold"),
+            style="Title.TLabel",
         )
         title.pack(side=tk.LEFT)
 
-        self.step_indicator = ttk.Label(header, text="", font=("Helvetica", 10))
-        self.step_indicator.pack(side=tk.RIGHT)
+        self.stepper = WizardStepper(header, steps=self.STEP_TITLES)
+        self.stepper.pack(side=tk.RIGHT)
 
     def _build_content(self) -> None:
         self.content_frame = ttk.Frame(self)
@@ -59,16 +61,16 @@ class NormalizerApp(ttk.Frame):
 
     def _build_navigation(self) -> None:
         nav = ttk.Frame(self)
-        nav.pack(fill=tk.X, pady=(10, 0))
+        nav.pack(fill=tk.X, pady=(15, 0))
 
-        self.prev_button = ttk.Button(
+        self.prev_button = SecondaryButton(
             nav,
             text="← Anterior",
             command=self.go_to_previous_step,
         )
         self.prev_button.pack(side=tk.LEFT)
 
-        self.next_button = ttk.Button(
+        self.next_button = PrimaryButton(
             nav,
             text="Siguiente →",
             command=self.go_to_next_step,
@@ -83,7 +85,7 @@ class NormalizerApp(ttk.Frame):
             else:
                 step.pack_forget()
 
-        self.step_indicator.config(text=self.STEP_TITLES[self.current_step_index])
+        self.stepper.set_current_index(self.current_step_index)
         self.prev_button.config(
             state=tk.NORMAL if self.current_step_index > 0 else tk.DISABLED
         )
