@@ -255,6 +255,7 @@ class RulesStep(WizardStep):
             return
 
         self.config(cursor="watch")
+        self.status_badge.set_status("Aplicando normalización...", status="info")
         self.update_idletasks()
 
         column_rules = self._collect_rules()
@@ -262,6 +263,7 @@ class RulesStep(WizardStep):
             normalized = apply_rules(df, column_rules)
         except Exception as exc:
             self.config(cursor="")
+            self.status_badge.set_status("Error al aplicar normalización", status="error")
             messagebox.showerror("Error", f"No se pudo aplicar la normalización:\n{exc}")
             return
 

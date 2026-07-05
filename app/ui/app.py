@@ -77,6 +77,8 @@ class NormalizerApp(ttk.Frame):
         )
         self.next_button.pack(side=tk.RIGHT)
 
+        self._refresh_step()
+
     def _refresh_step(self) -> None:
         for index, step in enumerate(self.steps):
             if index == self.current_step_index:
@@ -86,12 +88,20 @@ class NormalizerApp(ttk.Frame):
                 step.pack_forget()
 
         self.stepper.set_current_index(self.current_step_index)
+
+        can_go_back = self.current_step_index > 0
         self.prev_button.config(
-            state=tk.NORMAL if self.current_step_index > 0 else tk.DISABLED
+            state=tk.NORMAL if can_go_back else tk.DISABLED
         )
 
         is_last = self.current_step_index == len(self.steps) - 1
         self.next_button.config(text="Finalizar" if is_last else "Siguiente →")
+
+        # Actualiza el tooltip al pasar sobre el botón deshabilitado.
+        if can_go_back:
+            self.prev_button.config(cursor="hand2")
+        else:
+            self.prev_button.config(cursor="no")
 
     def go_to_next_step(self) -> None:
         current_step = self.steps[self.current_step_index]
