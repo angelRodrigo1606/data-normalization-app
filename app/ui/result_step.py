@@ -1,0 +1,98 @@
+"""Paso 4: previsualización y exportación del resultado."""
+
+import tkinter as tk
+from pathlib import Path
+from tkinter import filedialog, messagebox, ttk
+
+from app.core.exporter import OriginalFileOverwriteError, export_dataframe
+from app.ui.base import WizardStep
+from app.ui.widgets import DataTable, StepHeader
+
+
+class ResultStep(WizardStep):
+    """Paso para visualizar los datos normalizados y exportarlos."""
+
+    def __init__(self, parent: tk.Widget, state, controller) -> None:
+        super().__init__(parent, state, controller)
+        self._build_ui()
+
+    def _build_ui(self) -> None:
+        header = StepHeader(
+            self,
+            title="Resultado y exportación",
+            description="Revisa el resultado final y exporta un nuevo archivo Excel.",
+        )
+        header.pack(fill=tk.X, pady=(0, 15))
+
+        export_btn = ttk.Button(
+            self,
+            text="Exportar archivo Excel",
+            command=self._export_file,
+        )
+        export_btn.pack(anchor="w", pady=(0, 10))
+
+        self.table = DataTable(self, max_rows=100)
+        self.table.pack(fill=tk.BOTH, expand=True)
+
+        self.status_var = tk.StringVar(value="")
+        status = ttk.Label(self, textvariable=self.status_var)
+        status.pack(anchor="w", pady=(5, 0))
+
+    def on_show(self) -> None:
+        df = self.state.normalized_df
+        if df is not None:
+            self.table.set_dataframe(df)
+            original_len = len(self.state.original_df) if self.state.original_df is not None else 0
+            self.status_var.set(
+                f"Filas originales: {original_len}  |  "
+                f"Filas resultantes: {len(df)}  |  "
+                f"Columnas: {len(df.columns)}"
+            )
+        else:
+            self.status_var.set("No hay datos normalizados para mostrar.")
+
+    def _export_file(self) -> None:
+        df = self.state.normalized_df
+        if df is None:
+            messagebox.showwarning("Sin datos", "No hay datos normalizados para exportar.")
+            return
+
+        default_name = self._suggest_output_name()
+        output_path = filedialog.asksaveasfilename(
+            title="Guardar archivo normalizado",
+            defaultextension=".xlsx",
+            filetypes=[("Archivos Excel", "*.xlsx")],
+            initialfile=default_name,
+        )
+        if not output_path:
+            return
+
+        try:
+            exported_path = export_dataframe(
+                df,
+                output_path,
+                original_path=self.state.current_file_path,
+            )
+        except OriginalFileOverwriteError:
+            messagebox.showerror(
+                "Sobrescritura no permitida",
+                "No puedes sobrescribir el archivo original. Elige otro nombre o ubicación.",
+            )
+            return
+        except Exception as exc:
+            messagebox.showerror("Error", f"No se pudo exportar el archivo:\n{exc}")
+            return
+
+        messagebox.showinfo(
+            "Exportación exitosa",
+            f"El archivo se guardó correctamente:\n{exported_path}",
+        )
+
+    def _suggest_output_name(self) -> str:
+        if not self.state.current_file_path:
+            return "normalizado.xlsx"
+        original = Path(self.state.current_file_path)
+        return f"{original.stem}_normalizado.xlsx"
+
+    def can_proceed(self) -> bool:
+        return True
