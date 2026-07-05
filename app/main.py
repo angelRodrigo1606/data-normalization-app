@@ -1,9 +1,9 @@
 """Punto de entrada de la aplicación."""
 
 import tkinter as tk
-from tkinter import ttk
 
 from app.ui.app import NormalizerApp
+from app.ui.theme import AppTheme
 
 
 def main() -> None:
@@ -13,11 +13,10 @@ def main() -> None:
     root.geometry("900x650")
     root.minsize(800, 550)
 
-    style = ttk.Style(root)
-    style.theme_use("clam")
+    AppTheme.apply(root)
 
     app = NormalizerApp(root)
-    app.pack(fill=tk.BOTH, expand=True)
+    app.pack(fill=tk.BOTH, expand=True, padx=15, pady=15)
 
     root.mainloop()
 
