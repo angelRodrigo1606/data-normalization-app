@@ -97,11 +97,11 @@ class NormalizerApp(ttk.Frame):
         is_last = self.current_step_index == len(self.steps) - 1
         self.next_button.config(text="Finalizar" if is_last else "Siguiente →")
 
-        # Actualiza el tooltip al pasar sobre el botón deshabilitado.
+        # Actualiza el cursor según si se puede retroceder.
         if can_go_back:
             self.prev_button.config(cursor="hand2")
         else:
-            self.prev_button.config(cursor="no")
+            self.prev_button.config(cursor="")
 
     def go_to_next_step(self) -> None:
         current_step = self.steps[self.current_step_index]
